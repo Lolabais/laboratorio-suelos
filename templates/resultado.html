@@ -1,0 +1,12 @@
+
+<h2>Resultado</h2>
+{% if data %}
+<p>Código: {{data[0]}}</p>
+<p>Nombre: {{data[1]}}</p>
+<p>Análisis: {{data[3]}}</p>
+<p>Total: ${{data[4]}}</p>
+<p>Estado/Resultado: {{data[5]}}</p>
+{% else %}
+<p>No se encontró el código</p>
+{% endif %}
+<a href="/">Volver</a>

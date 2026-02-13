@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Laboratorio de Suelos y Agua</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f6f9;
+    margin:0;
+}
+
+header{
+    background:#1f4e79;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    width:80%;
+    margin:auto;
+    background:white;
+    padding:25px;
+    margin-top:30px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+}
+
+h2{color:#1f4e79;}
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:8px;
+}
+
+label{
+    background:#eaf2f8;
+    padding:8px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button{
+    background:#1f4e79;
+    color:white;
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{background:#163a59;}
+
+input{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    margin-bottom:10px;
+}
+
+.total{
+    margin-top:15px;
+    font-weight:bold;
+    font-size:18px;
+    color:#1f4e79;
+}
+
+.resultado-box{
+    background:#eaf2f8;
+    padding:15px;
+    border-radius:6px;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Laboratorio de Análisis de Suelos y Agua</h1>
+<p>Sistema de Solicitudes y Consulta de Resultados</p>
+</header>
+
+<div class="container">
+
+<h2>Solicitar Análisis</h2>
+
+<label>Nombre:</label>
+<input type="text" id="nombre">
+
+<label>Correo:</label>
+<input type="email" id="correo">
+
+<h3>Análisis de Suelo</h3>
+<div class="grid">
+<label><input type="checkbox" value="500" data-nombre="pH (Suelo)" onchange="calcularTotal()"> pH (Suelo) - $500</label>
+<label><input type="checkbox" value="600" data-nombre="Conductividad Eléctrica (Suelo)" onchange="calcularTotal()"> Conductividad Eléctrica - $600</label>
+<label><input type="checkbox" value="800" data-nombre="Materia Orgánica" onchange="calcularTotal()"> Materia Orgánica - $800</label>
+<label><input type="checkbox" value="900" data-nombre="Nitrógeno Total" onchange="calcularTotal()"> Nitrógeno Total - $900</label>
+<label><input type="checkbox" value="1000" data-nombre="Fósforo Disponible" onchange="calcularTotal()"> Fósforo Disponible - $1000</label>
+<label><input type="checkbox" value="1200" data-nombre="Potasio Intercambiable" onchange="calcularTotal()"> Potasio Intercambiable - $1200</label>
+<label><input type="checkbox" value="2500" data-nombre="Análisis Completo de Fertilidad" onchange="calcularTotal()"> Análisis Completo de Fertilidad - $2500</label>
+</div>
+
+<h3>Análisis de Agua</h3>
+<div class="grid">
+<label><input type="checkbox" value="400" data-nombre="pH (Agua)" onchange="calcularTotal()"> pH (Agua) - $400</label>
+<label><input type="checkbox" value="700" data-nombre="Conductividad Eléctrica (Agua)" onchange="calcularTotal()"> Conductividad Eléctrica - $700</label>
+<label><input type="checkbox" value="1500" data-nombre="Análisis Físico-Químico Completo" onchange="calcularTotal()"> Análisis Físico-Químico Completo - $1500</label>
+<label><input type="checkbox" value="2000" data-nombre="Metales Pesados" onchange="calcularTotal()"> Metales Pesados - $2000</label>
+</div>
+
+<div class="total">
+Total estimado: $<span id="total">0</span> MXN
+</div>
+
+<button onclick="enviarSolicitud()">Enviar Solicitud</button>
+
+<div id="mensajeSolicitud"></div>
+
+<hr>
+
+<h2>Consultar Resultados</h2>
+
+<label>Ingrese su código:</label>
+<input type="text" id="codigoConsulta">
+
+<button onclick="consultarResultados()">Consultar</button>
+
+<div id="resultadoConsulta"></div>
+
+</div>
+
+<script>
+
+function generarCodigo(){
+    return "LAB-" + Math.floor(100000 + Math.random() * 900000);
+}
+
+function calcularTotal(){
+    let total = 0;
+    let checks = document.querySelectorAll('input[type="checkbox"]:checked');
+    checks.forEach(c => total += parseInt(c.value));
+    document.getElementById("total").innerText = total;
+}
+
+function enviarSolicitud(){
+
+    let nombre = document.getElementById("nombre").value;
+    let correo = document.getElementById("correo").value;
+    let checks = document.querySelectorAll('input[type="checkbox"]:checked');
+
+    if(nombre=="" || correo==""){
+        alert("Complete nombre y correo.");
+        return;
+    }
+
+    if(checks.length==0){
+        alert("Seleccione al menos un análisis.");
+        return;
+    }
+
+    let analisis = [];
+    let total = 0;
+
+    checks.forEach(c => {
+        analisis.push(c.dataset.nombre);
+        total += parseInt(c.value);
+    });
+
+    let codigo = generarCodigo();
+
+    let solicitud = {
+        nombre:nombre,
+        correo:correo,
+        analisis:analisis,
+        total:total,
+        resultados: generarResultados(analisis)
+    };
+
+    localStorage.setItem(codigo, JSON.stringify(solicitud));
+
+    document.getElementById("mensajeSolicitud").innerHTML =
+        "<div class='resultado-box'>Solicitud enviada correctamente.<br><b>Su código es: "
+        + codigo +
+        "</b><br>Total a pagar: $" + total +
+        " MXN<br>Guarde este código para consultar resultados.</div>";
+
+    document.getElementById("nombre").value="";
+    document.getElementById("correo").value="";
+    checks.forEach(c => c.checked=false);
+    document.getElementById("total").innerText=0;
+}
+
+function generarResultados(lista){
+
+    let resultados = "";
+
+    lista.forEach(item => {
+
+        if(item.includes("pH (Suelo)"))
+            resultados += "<b>pH (Suelo):</b> 6.8<br>";
+
+        if(item.includes("Conductividad Eléctrica (Suelo)"))
+            resultados += "<b>CE (Suelo):</b> 1.2 dS/m<br>";
+
+        if(item.includes("Materia Orgánica"))
+            resultados += "<b>Materia Orgánica:</b> 2.4%<br>";
+
+        if(item.includes("Nitrógeno"))
+            resultados += "<b>Nitrógeno Total:</b> Medio<br>";
+
+        if(item.includes("Fósforo"))
+            resultados += "<b>Fósforo Disponible:</b> Alto<br>";
+
+        if(item.includes("Potasio"))
+            resultados += "<b>Potasio Intercambiable:</b> Medio<br>";
+
+        if(item.includes("Fertilidad"))
+            resultados += "<b>Clasificación de Fertilidad:</b> Moderada<br>";
+
+        if(item.includes("pH (Agua)"))
+            resultados += "<b>pH (Agua):</b> 7.3<br>";
+
+        if(item.includes("Conductividad Eléctrica (Agua)"))
+            resultados += "<b>CE (Agua):</b> 1.5 dS/m<br>";
+
+        if(item.includes("Físico-Químico"))
+            resultados += "<b>Clasificación Agua:</b> Apta para riego<br>";
+
+        if(item.includes("Metales"))
+            resultados += "<b>Metales Pesados:</b> Dentro de norma<br>";
+    });
+
+    return resultados;
+}
+
+function consultarResultados(){
+
+    let codigo = document.getElementById("codigoConsulta").value;
+    let datos = localStorage.getItem(codigo);
+
+    if(datos){
+        let solicitud = JSON.parse(datos);
+
+        document.getElementById("resultadoConsulta").innerHTML =
+        "<div class='resultado-box'>" +
+        "<b>Nombre:</b> " + solicitud.nombre + "<br>" +
+        "<b>Análisis solicitados:</b><br>" + solicitud.analisis.join("<br>") +
+        "<br><br><b>Total pagado:</b> $" + solicitud.total + " MXN<br><br>" +
+        "<b>Resultados:</b><br>" + solicitud.resultados +
+        "</div>";
+    }else{
+        document.getElementById("resultadoConsulta").innerHTML =
+        "<div class='resultado-box'>Código no encontrado.</div>";
+    }
+}
+
+</script>
+
+</body>
+</html>

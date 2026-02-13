@@ -1,0 +1,23 @@
+
+<h2>Panel Administrativo</h2>
+<table border="1">
+<tr>
+<th>Código</th>
+<th>Nombre</th>
+<th>Correo</th>
+<th>Análisis</th>
+<th>Total</th>
+<th>Resultado</th>
+</tr>
+{% for d in data %}
+<tr>
+<td>{{d[0]}}</td>
+<td>{{d[1]}}</td>
+<td>{{d[2]}}</td>
+<td>{{d[3]}}</td>
+<td>{{d[4]}}</td>
+<td>{{d[5]}}</td>
+</tr>
+{% endfor %}
+</table>
+<a href="/">Volver</a>

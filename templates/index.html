@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Laboratorio de Suelos y Agua</title>
+</head>
+<body>
+<h1>Laboratorio de Suelos y Agua</h1>
+<form action="/solicitar" method="POST">
+Nombre:<br>
+<input type="text" name="nombre" required><br>
+Correo:<br>
+<input type="email" name="correo" required><br><br>
+
+<h3>Seleccione Análisis</h3>
+{% for a, p in precios.items() %}
+<input type="checkbox" name="analisis" value="{{a}}"> {{a}} - ${{p}} MXN<br>
+{% endfor %}
+<br>
+<button type="submit">Enviar Solicitud</button>
+</form>
+
+<hr>
+<h3>Consultar Resultados</h3>
+<form action="/consultar" method="POST">
+Código:<br>
+<input type="text" name="codigo">
+<button type="submit">Consultar</button>
+</form>
+
+<br>
+<a href="/admin">Panel Administrativo</a>
+</body>
+</html>

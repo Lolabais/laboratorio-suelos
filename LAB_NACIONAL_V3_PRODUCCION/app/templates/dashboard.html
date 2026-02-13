@@ -1,0 +1,6 @@
+
+<h2>Panel Administrativo</h2>
+{% for s in solicitudes %}
+<p>{{s.codigo}} - {{s.nombre}} - ${{s.total}}</p>
+{% endfor %}
+<a href="/logout">Cerrar sesión</a>
